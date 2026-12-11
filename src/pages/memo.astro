@@ -1,48 +1,235 @@
 ---
 import Layout from '../layouts/Layout.astro'
-
+import { cardBack, languages } from '../data/memorama'
 ---
-<Layout>
-    <div slot="article" class="w-full flex justify-center dark:bg-violet-200 dark:text-white mt-5 mb-5">
-		<div class=" md:max-w-5xl md:flex items-center justify-center">
-			
-			<div class=" justify-center">
-				<div class=" justify-center md:flex">
-					<div class=" ml-5  p-3 rounded-xl" >
-						<h1 class="text-2xl font-bold italic text-transparent bg-clip-text bg-gradient-to-r from-gray-600 via-purple-500 to-violet-400">Juego del memorama</h1>
-					</div>
-				</div>
-				<br>
-				<div id="table_memoria" class="grid grid-cols-5 gap-4">
-					<div> <img id="img0" src="/pregunta.jpeg" width= "150px" height="130px" onclick="{voltearCarta(0)}"/> </div>
-					<div> <img id="img1" src="/pregunta.jpeg" width= "150px" height="130px" onclick="{voltearCarta(1)}"/> </div>
-					<div> <img id="img2" src="/pregunta.jpeg" width= "150px" height="130px" onclick="{voltearCarta(2)}"/> </div>
-					<div> <img id="img3" src="/pregunta.jpeg" width= "150px" height="130px" onclick="{voltearCarta(3)}"> </div>
-					<div> <img id="img4" src="/pregunta.jpeg" width= "150px" height="130px" onclick="{voltearCarta(4)}"/> </div>
-					<div> <img id="img5" src="/pregunta.jpeg" width= "150px" height="130px" onclick="{voltearCarta(5)}"/> </div>
-					<div> <img id="img6" src="/pregunta.jpeg" width= "150px" height="130px" onclick="{voltearCarta(6)}"/> </div>
-					<div> <img id="img7" src="/pregunta.jpeg" width= "150px" height="130px" onclick="{voltearCarta(7)}"/> </div>
-					<div> <img id="img8" src="/pregunta.jpeg" width= "150px" height="130px" onclick="{voltearCarta(8)}"/> </div>
-					<div> <img id="img9" src="/pregunta.jpeg" width= "150px" height="130px" onclick="{voltearCarta(9)}"/> </div>
-					<div> <img id="img10" src="/pregunta.jpeg" width= "150px" height="130px" onclick="{voltearCarta(10)}"/> </div>
-					<div> <img id="img11" src="/pregunta.jpeg" width= "150px" height="130px" onclick="{voltearCarta(11)}"/> </div>
-					<div> <img id="img12" src="/pregunta.jpeg" width= "150px" height="130px" onclick="{voltearCarta(12)}"/> </div>
-					<div> <img id="img13" src="/pregunta.jpeg" width= "150px" height="130px" onclick="{voltearCarta(13)}"/> </div>
-					<div> <img id="img14" src="/pregunta.jpeg" width= "150px" height="130px" onclick="{voltearCarta(14)}"/> </div>
-					<div> <img id="img15" src="/pregunta.jpeg" width= "150px" height="130px" onclick="{voltearCarta(15)}"/> </div>
-					<div> <img id="img16" src="/pregunta.jpeg" width= "150px" height="130px" onclick="{voltearCarta(16)}"/> </div>
-					<div> <img id="img17" src="/pregunta.jpeg" width= "150px" height="130px" onclick="{voltearCarta(17)}"/> </div>
-					<div> <img id="img18" src="/pregunta.jpeg" width= "150px" height="130px" onclick="{voltearCarta(18)}"/> </div>
-					<div> <img id="img19" src="/pregunta.jpeg" width= "150px" height="130px" onclick="{voltearCarta(19)}"/> </div>
-				  </div>
-			</div>
-		</div>
-	</div>
-  <!-- <script src="/src/memorama.js"></script> -->
+
+<Layout title="Memorama | soyevolucion">
+  <main slot="article" class="mx-auto w-full max-w-4xl px-4 py-10 sm:px-8">
+    <h1 class="text-3xl font-bold text-violet-900">Memorama de lenguajes de programación</h1>
+    <p class="mt-3 text-slate-700">Elige un modo y encuentra las parejas del mismo lenguaje.</p>
+
+    <div class="mt-6 rounded-xl bg-gradient-to-r from-gray-600 via-purple-500 to-violet-400 p-0.5 shadow-lg">
+      <div class="rounded-xl bg-gray-200 p-3 dark:bg-slate-200 sm:p-6">
+        <form id="memo-setup" class="flex flex-wrap items-end gap-3">
+          <div>
+            <label for="memo-mode" class="block text-sm font-semibold">Modo de juego</label>
+            <select id="memo-mode" name="mode" aria-describedby="memo-record" class="mt-1 rounded-lg border border-violet-300 bg-white px-3 py-2 text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700">
+              <option value="classic">Clásico</option>
+              <option value="logo-name">Logo y nombre</option>
+            </select>
+          </div>
+          <button id="memo-reset" type="submit" class="rounded-lg bg-violet-700 px-4 py-2 font-semibold text-white hover:bg-violet-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700">
+            Iniciar partida
+          </button>
+        </form>
+        <p id="memo-record" class="mt-2 text-sm font-medium text-violet-900">Aún no hay récord en este modo.</p>
+
+        <div id="memo-game" hidden class="mt-5">
+          <p id="memo-instructions" class="mb-4 text-sm text-slate-700"></p>
+          <div class="mb-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold sm:text-base">
+            <p id="memo-pairs">Parejas: 0 de {languages.length}</p>
+            <p id="memo-attempts">Intentos: 0</p>
+          </div>
+
+          <div id="table_memoria" role="group" aria-label="Tablero de memorama" class="grid grid-cols-3 gap-2 min-[400px]:grid-cols-4 sm:grid-cols-5 sm:gap-3">
+            {Array.from({ length: languages.length * 2 }, (_, index) => (
+              <button
+                type="button"
+                aria-label={`Carta ${index + 1}, boca abajo`}
+                class="group relative grid h-24 min-w-0 grid-rows-[minmax(0,1fr)_1rem] items-center justify-items-center gap-1 rounded-lg border border-violet-300 bg-white p-1.5 text-xs font-semibold leading-4 text-slate-900 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 aria-disabled:border-violet-500 aria-disabled:bg-violet-100 sm:h-32 sm:p-2 sm:text-sm"
+              >
+                <img src={cardBack} alt="" class="h-full min-h-0 w-full object-contain" />
+                <span hidden class="col-start-1 row-start-2 text-center group-data-[name-only]:row-span-2 group-data-[name-only]:row-start-1"></span>
+              </button>
+            ))}
+          </div>
+
+          <div role="status" aria-atomic="true" class="mt-4 text-violet-900">
+            <p id="memo-fact" class="min-h-6 text-sm font-medium sm:text-base"></p>
+            <p id="memo-result" class="font-semibold empty:hidden sm:text-lg"></p>
+          </div>
+          <button id="memo-replay" type="button" hidden class="mt-3 rounded-lg bg-violet-700 px-4 py-2 font-semibold text-white hover:bg-violet-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700">
+            Volver a jugar
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
 </Layout>
+
 <script>
+  import { cardBack, languages } from '../data/memorama'
 
+  const cards = Array.from(document.querySelectorAll<HTMLButtonElement>('#table_memoria button'))
+  const pairs = document.querySelector<HTMLParagraphElement>('#memo-pairs')!
+  const attempts = document.querySelector<HTMLParagraphElement>('#memo-attempts')!
+  const fact = document.querySelector<HTMLParagraphElement>('#memo-fact')!
+  const result = document.querySelector<HTMLParagraphElement>('#memo-result')!
+  const replay = document.querySelector<HTMLButtonElement>('#memo-replay')!
+  const reset = document.querySelector<HTMLButtonElement>('#memo-reset')!
 
-  
-  </script>
+  const setup = document.querySelector<HTMLFormElement>('#memo-setup')!
+  const mode = document.querySelector<HTMLSelectElement>('#memo-mode')!
+  const record = document.querySelector<HTMLParagraphElement>('#memo-record')!
+  const game = document.querySelector<HTMLDivElement>('#memo-game')!
+  const instructions = document.querySelector<HTMLParagraphElement>('#memo-instructions')!
 
+  type Card = {
+    language: (typeof languages)[number]
+    face: 'classic' | 'logo' | 'name'
+  }
+
+  let deck: Card[] = []
+  let first: number | undefined
+  let pending: number | undefined
+  let matched = 0
+  let comparisons = 0
+  let activeMode = mode.value
+  const sessionBest = new Map<string, number>()
+
+  function updateScore() {
+    pairs.textContent = `Parejas: ${matched} de ${deck.length / 2}`
+    attempts.textContent = `Intentos: ${comparisons}`
+  }
+
+  const bestKey = (gameMode: string) => `soyevolucion:memorama:best:${gameMode}`
+
+  function readBestResult(gameMode: string) {
+    const best = sessionBest.get(gameMode)
+    try {
+      const stored = Number(window.localStorage.getItem(bestKey(gameMode)))
+      if (Number.isSafeInteger(stored) && stored >= languages.length) {
+        return Math.min(best ?? stored, stored)
+      }
+    } catch {
+      return best
+    }
+    return best
+  }
+
+  function showSelectedRecord() {
+    const best = readBestResult(mode.value)
+    record.textContent = best === undefined
+      ? 'Aún no hay récord en este modo.'
+      : `Récord de este modo: ${best} intentos.`
+  }
+
+  function finishGame() {
+    const previous = readBestResult(activeMode)
+    const best = Math.min(comparisons, previous ?? comparisons)
+    const newRecord = previous !== undefined && comparisons < previous
+
+    if (previous === undefined || newRecord) {
+      sessionBest.set(activeMode, best)
+      try {
+        window.localStorage.setItem(bestKey(activeMode), String(best))
+      } catch {
+        // El récord permanece disponible en memoria mientras la página siga abierta.
+      }
+    }
+
+    const announcement = newRecord ? ' ¡Nuevo récord!' : ''
+    result.textContent = `¡Felicidades! Completaste el memorama en ${comparisons} intentos.${announcement} Mejor resultado de este modo: ${best} intentos.`
+    replay.hidden = false
+    showSelectedRecord()
+  }
+
+  function showCard(index: number, state: 'closed' | 'open' | 'matched') {
+    const card = cards[index]
+    const logo = card.querySelector('img')!
+    const name = card.querySelector('span')!
+    const { language, face } = deck[index]
+    const isClosed = state === 'closed'
+
+    const showName = !isClosed && face !== 'logo'
+    const nameOnly = !isClosed && face === 'name'
+
+    logo.src = isClosed || nameOnly ? cardBack : language.logo
+    logo.hidden = nameOnly
+    name.textContent = showName ? language.name : ''
+    name.hidden = !showName
+    card.toggleAttribute('data-name-only', nameOnly)
+    const faceLabel = face === 'logo' ? `logo de ${language.name}` : language.name
+    card.setAttribute('aria-label', isClosed
+      ? `Carta ${index + 1}, boca abajo`
+      : `Carta ${index + 1}, ${faceLabel}${state === 'matched' ? ', pareja encontrada' : ''}`)
+    card.toggleAttribute('data-matched', state === 'matched')
+    if (state === 'matched') card.setAttribute('aria-disabled', 'true')
+    else card.removeAttribute('aria-disabled')
+  }
+
+  function startGame() {
+    window.clearTimeout(pending)
+    pending = undefined
+    first = undefined
+    matched = 0
+    comparisons = 0
+    activeMode = mode.value
+    showSelectedRecord()
+    const logoAndName = activeMode === 'logo-name'
+    deck = languages.map((language) => ({ language, face: logoAndName ? 'logo' : 'classic' }))
+    deck.push(...languages.map((language): Card => ({ language, face: logoAndName ? 'name' : 'classic' })))
+    // Fisher–Yates, como en el memorama original.
+    for (let index = deck.length - 1; index > 0; index--) {
+      const other = Math.floor(Math.random() * (index + 1))
+      const current = deck[index]
+      deck[index] = deck[other]
+      deck[other] = current
+    }
+    cards.forEach((_, index) => showCard(index, 'closed'))
+    fact.textContent = ''
+    result.textContent = ''
+    replay.hidden = true
+    instructions.textContent = logoAndName
+      ? 'Logo y nombre: empareja cada logo con la carta que muestra el nombre de su lenguaje.'
+      : 'Clásico: empareja dos cartas con el mismo logo y nombre.'
+    updateScore()
+    game.hidden = false
+    reset.textContent = 'Nueva partida'
+    cards[0].focus()
+  }
+
+  cards.forEach((card, index) => {
+    card.addEventListener('click', () => {
+      if (pending !== undefined || first === index || card.hasAttribute('data-matched')) return
+
+      showCard(index, 'open')
+      if (first === undefined) {
+        first = index
+        return
+      }
+
+      const previous = first
+      first = undefined
+      comparisons++
+      const { language } = deck[index]
+
+      if (deck[previous].language === language) {
+        matched++
+        showCard(previous, 'matched')
+        showCard(index, 'matched')
+        fact.textContent = `${language.name} · ${language.fact}`
+        if (matched * 2 === deck.length) finishGame()
+      } else {
+        pending = window.setTimeout(() => {
+          showCard(previous, 'closed')
+          showCard(index, 'closed')
+          pending = undefined
+        }, 700)
+      }
+
+      updateScore()
+    })
+  })
+
+  setup.addEventListener('submit', (event) => {
+    event.preventDefault()
+    startGame()
+  })
+  mode.addEventListener('change', showSelectedRecord)
+  replay.addEventListener('click', () => {
+    mode.value = activeMode
+    startGame()
+  })
+  showSelectedRecord()
+</script>

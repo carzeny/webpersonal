@@ -1,14 +1,22 @@
-<div class=" flex items-center justify-center text-black h-20 dark:bg-violet-200 dark:text-white">
-        <div class=" w-52 flex justify-around">
-        <a href="https://www.linkedin.com/public-profile/settings?trk=d_flagship3_profile_self_view_public_profile" target="_blank">
-            <img src="/linkedin.png" alt="" class=" rounded-lg h-8 hover:scale-125">
-        </a>
-        <a href="https://platzi.com/"  target="_blank">
-            <img src="/platzi.png" alt="" class=" h-8 hover:scale-125">
-        </a>
-        <a href="https://github.com/carzeny"  target="_blank">
-            <img src="/github.png" alt="" class=" h-8 hover:scale-125">
-        </a>
-        
-        </div>  
-</div>
+---
+const year = new Date().getFullYear()
+---
+
+<footer class="mt-auto border-t border-slate-200 dark:border-violet-300">
+  <div class="mx-auto max-w-5xl px-5 py-8 sm:px-8">
+    <div class="grid gap-6 md:grid-cols-2 md:items-start">
+      <div>
+        <p class="text-lg font-semibold">Soy Evolución</p>
+        <p class="mt-1 text-sm text-slate-700">Tecnología, docencia y aprendizaje continuo.</p>
+      </div>
+      <nav aria-label="Navegación del pie de página">
+        <ul class="flex flex-wrap gap-x-5 gap-y-3 text-sm font-medium md:justify-end">
+          <li><a href="/" class="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-700">Inicio</a></li>
+          <li><a href="/sobre-mi/" class="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-700">Sobre mí</a></li>
+          <li><a href="/contacto/" class="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-700">Contacto</a></li>
+        </ul>
+      </nav>
+    </div>
+    <p class="mt-6 text-sm text-slate-700">© {year} Carlos Martínez.</p>
+  </div>
+</footer>

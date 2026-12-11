@@ -1,36 +1,73 @@
 ---
+import Frase from '../components/Frase.astro'
 import Layout from '../layouts/Layout.astro'
 
+const videos = [
+  { id: 'TnXJCyqpX5o', start: 20, title: 'Cómo instalar MySQL en Debian 13' },
+  { id: 'epA8rhm1Mw0', start: 12, title: 'Cómo configurar repositorios en Debian 13 Trixie' },
+]
 ---
-<Layout>
-	<div slot="article" class="w-full flex justify-center dark:bg-violet-200 dark:text-white mt-5 mb-5">
-		<div class=" md:max-w-5xl md:flex items-center justify-center">
-			<div class=" w-full flex justify-center md:hidden mt-16 mb-10">
-				<img src="/caracmh.png" alt="Mi Foto" class=" rounded-full drop-shadow-lg">
-			</div>
-			
-				<div class=" hidden md:flex justify-end  transition shadow-lg hover:shadow-2xl opacity-80 hover:opacity-100 hover:scale-105">
-					<img src="/inicio.jpeg" alt="Mi Foto" class="h-126 w-128 rounded-md">
-				</div>
-			
-			<div class=" w-full flex items-center justify-center md:w-2/3 ">
-				<div class="rounded-xl bg-gradient-to-r from-gray-600 via-purple-500 to-violet-400 p-0.5 transition shadow-lg hover:shadow-2xl ml-10">
-					<div class=" bg-gray-200 p-5 rounded-2xl  dark:text-gray-700 dark:bg-slate-200">
-					<div class=" flex items-center justify-center mb-5">
-						<p>
-							<span class="italic text-2xl text-gray-700">¡Mucho gusto!</span>
-						</p>
-					</div>
-					<div class=" flex items-center justify-center">
-						<p class=" text-justify leading-loose">
-							<span class=" ml-10"> Soy un espiritu con un cuerpo humano</span> <span class=" font-bold"> Carlos Martínez Hernández </span>y me siento orgulloso por ser parte del equipo docente del <span class=" italic font-bold">Tecnológico Nacional de México campus Tlajomulco</span>
-							desde el 1 de octubre de 1999. En el transcurso de más de dos décadas, he tenido el privilegio de impartir materias relacionadas con fundamentos de  programación, fundamentos de bases de datos en esta prestigiosa institución. Durante este caminar en la docencia he entendido que al docente le apasiona aprender para después enseñar, la vida me ha dado la oportunidad de compartir mi pasión por la tecnología con numerosos estudiantes, brindándoles las herramientas y conocimientos necesarios para enfrentar los desafíos del mundo digital. Mi compromiso con la educación y el constante aprendizaje me ha permitido mantenerme actualizado en un campo en constante evolución, y estoy seguro en seguir contribuyendo al crecimiento integral de los futuros ingenieros y profesionales de la tecnología en el Tecnológico de Tlajomulco.
-							
-						</p>
-					</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
+
+<Layout title="Inicio | soyevolucion">
+  <main slot="article" class="mx-auto max-w-5xl px-5 py-12 sm:px-8 md:py-24">
+    <div class="rounded-xl bg-gradient-to-r from-gray-600 via-purple-500 to-violet-400 p-0.5 shadow-lg transition hover:shadow-2xl">
+      <div class="grid items-center gap-10 rounded-2xl bg-gray-200 p-6 text-slate-900 dark:bg-slate-200 sm:p-10 md:grid-cols-[minmax(0,1fr)_auto] md:p-14">
+        <div>
+          <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">Carlos Martínez Hernández</h1>
+          <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-700 dark:text-slate-800">
+            Soy orgullosamente docente en el Tecnológico Nacional de México, campus Tlajomulco. Comparto proyectos, juegos y materiales para que mis estudiantes practiquen programación, Taller de sistemas operativos y bases de datos.
+          </p>
+          <div class="mt-5">
+            <Frase>
+              <p class="text-lg font-semibold">«Yo quiero, yo puedo y lo voy a hacer»</p>
+              <p class="mt-2 text-sm font-medium">Carlos Martínez</p>
+            </Frase>
+          </div>
+          <a href="/sobre-mi/" class="mt-8 inline-block rounded-lg bg-violet-700 px-5 py-3 font-semibold text-white hover:bg-violet-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-500 dark:bg-violet-300 dark:text-slate-950 dark:hover:bg-violet-200">
+            Conoce mi trayectoria
+          </a>
+        </div>
+        <img src="/cmhsombrero.png" alt="Retrato de Carlos Martínez Hernández" width="1122" height="1402" class="mx-auto h-40 w-40 rounded-full object-cover md:h-56 md:w-56" />
+      </div>
+    </div>
+    <section aria-labelledby="titulo-recursos" class="mt-12">
+      <h2 id="titulo-recursos" class="text-3xl font-bold tracking-tight">Recursos</h2>
+      <div class="mt-5 grid gap-5 md:grid-cols-2">
+        {videos.map(({ id, start, title }) => (
+          <article class="min-w-0 rounded-xl bg-gradient-to-r from-gray-600 via-purple-500 to-violet-400 p-0.5 shadow-lg">
+            <div class="rounded-2xl bg-gray-200 p-4 dark:bg-slate-200">
+              <h3 class="mb-3 text-lg font-semibold text-slate-900">{title}</h3>
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${id}?start=${start}`}
+                title={title}
+                loading="lazy"
+                allow="encrypted-media; picture-in-picture; fullscreen"
+                allowfullscreen
+                class="aspect-video w-full rounded-lg bg-slate-900"
+              ></iframe>
+              <a
+                href={`https://www.youtube.com/watch?v=${id}&t=${start}s`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Ver en YouTube: ${title}`}
+                class="mt-3 inline-block rounded-sm font-semibold text-violet-800 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-700"
+              >
+                Ver en YouTube
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+      <div class="mt-6 flex justify-center">
+        <a
+          href="https://www.youtube.com/channel/UCgRi1BW8YuyRc37x56aVxbQ"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="rounded-lg bg-violet-700 px-5 py-3 text-center font-semibold text-white hover:bg-violet-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-700"
+        >
+          Ver más videos en mi canal
+        </a>
+      </div>
+    </section>
+  </main>
 </Layout>

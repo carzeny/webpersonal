@@ -1,0 +1,31 @@
+---
+import Layout from '../layouts/Layout.astro'
+---
+
+<Layout title="Sobre mí | soyevolucion">
+  <main slot="article" class="mx-auto max-w-5xl px-5 py-12 text-slate-900 dark:text-slate-900 sm:px-8">
+    <h1 class="mb-8 text-4xl font-bold tracking-tight sm:text-5xl">Sobre mí</h1>
+    <div class="grid items-start gap-8 md:grid-cols-2">
+      <div class="rounded-xl bg-gradient-to-r from-gray-600 via-purple-500 to-violet-400 p-0.5 shadow-lg transition hover:shadow-2xl">
+        <div class="space-y-5 rounded-2xl bg-gray-200 p-5 text-justify text-lg leading-relaxed text-gray-700 dark:bg-slate-200">
+          <p>
+            Soy <strong>Carlos Martínez Hernández</strong>, un espíritu viviendo una experiencia humana. Me enorgullece formar parte del equipo docente del <strong>Tecnológico Nacional de México, campus Tlajomulco</strong>, desde el 1 de octubre de 1999. Allí he impartido materias como Fundamentos de Programación, Taller de sistemas operativos, administración de bases de datos, tópicos selectos de bases de datos.
+          </p>
+          <p>
+            Con la docencia he aprendido que para enseñar, necesito seguir aprendiendo. Disfruto compartir mi pasión por la tecnología y acompañar a mis estudiantes a que disfruten del aprendizaje y el conocimiento mientras escriben sus primeros algoritmos, aprenden a diseñar bases de datos y descubren cómo aplicar esos conocimientos para resolver problemas.
+          </p>
+          <p>
+            Quiero seguir poniendo mi granito de arena a la formación de futuros ingenieros y profesionales de la tecnología. En ese camino, hay una lección que me acompaña tanto al enseñar como al aprender.
+          </p>
+          <blockquote class="border-l-2 border-violet-400 pl-4 text-violet-700 dark:text-violet-800">
+            <p>«Persistencia, no hay nada en la vida que supere a la persistencia».</p>
+          </blockquote>
+        </div>
+      </div>
+      <div class="mx-auto grid w-3/4 grid-cols-1 justify-items-center gap-3 md:h-0 md:min-h-full md:w-full md:grid-rows-2">
+        <img src="/sobre-mi-paseo.jpg" alt="Foto familiar en un callejón con cintas de colores" width="960" height="1280" loading="lazy" class="h-auto w-full rounded-2xl md:max-h-full md:w-auto md:self-end" />
+        <img src="/sobre-mi-mirador.jpg" alt="Carlos Martínez Hernández y su acompañante en un mirador frente a un cañón" width="1200" height="1600" loading="lazy" class="h-auto w-full rounded-2xl md:max-h-full md:w-auto md:self-start" />
+      </div>
+    </div>
+  </main>
+</Layout>

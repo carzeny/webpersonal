@@ -1,34 +1,301 @@
 ---
 import Layout from '../layouts/Layout.astro'
 
+const control = 'rounded-lg px-4 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:cursor-not-allowed disabled:opacity-50'
+const primary = 'bg-violet-700 text-white enabled:hover:bg-violet-800'
 ---
-<Layout>
-    <div slot="article" class="w-full flex justify-center dark:bg-violet-200 dark:text-white mt-5 mb-5">
-		<div class=" md:max-w-5xl md:flex items-center justify-center">
-			<div class=" w-full flex justify-center md:hidden mt-16 mb-10">
-			</div>
-			<div>
-				<div class=" ml-5  p-3 rounded-xl" >
-					<h1 class="text-2xl font-bold italic text-transparent bg-clip-text bg-gradient-to-r from-gray-600 via-purple-500 to-violet-400">Juego encontrar numeros cosecutivos</h1>
-					<br>
-				</div>
-                <div class="grid grid-cols-3 gap-3 items-center justify-center">
-                    <div><img id="num0" src="/cinco.png" width= "150px" height="130px" onclick="{cargarNum(0);}"/>
-                    </div>
-                    <div></div>
-                    <div><img id="num1" src="/dos.png" width= "150px" height="130px" onclick="{cargarNum(1)}"/></div>
-                    <div></div>
-                    <div><img id="num2" src="/ocho.png" width= "150px" height="130px" onclick="{cargarNum(2)}"/></div>
-                    <div></div>
-                    <div><img id="num3" src="/cero.png" width= "150px" height="130px" onclick="{cargarNum(3)}"/></div>
-                    <div></div>
-                    <div><img id="num4" src="/cuatro.png" width= "150px" height="130px" onclick="{cargarNum(4)}"/></div> 
-                </div>
-                
-                <div class="flex justify-center">
-                    <button id="btn" class=" bg-violet-400 rounded-lg p-2" onclick="{voltear()}">  J u g a r  </button>
-                </div>
-			</div>
-		</div>
-	</div>
+
+<Layout title="Secuencia de números | soyevolucion">
+  <main slot="article" class="mx-auto w-full max-w-3xl px-4 py-10 sm:px-8">
+    <h1 class="text-3xl font-bold text-violet-900">Secuencia de números</h1>
+    <p class="mt-3 text-slate-700">Memoriza dónde está cada número. Cuando se oculten, toca las fichas de menor a mayor</p>
+
+    <div class="mt-6 rounded-xl bg-gradient-to-r from-gray-600 via-purple-500 to-violet-400 p-0.5 shadow-lg">
+      <div class="rounded-xl bg-gray-200 p-3 dark:bg-slate-200 sm:p-6">
+        <div class="mb-2 flex flex-wrap items-end gap-3">
+          <div>
+            <label for="number-difficulty" class="block text-sm font-semibold">Dificultad</label>
+            <select id="number-difficulty" aria-describedby="number-best" class="mt-1 rounded-lg border border-violet-300 bg-white px-3 py-2 text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:opacity-60">
+              <option value="3">3 fichas</option>
+              <option value="5" selected>5 fichas</option>
+              <option value="7">7 fichas</option>
+            </select>
+          </div>
+          <button id="number-start" type="button" class:list={[control, primary]}>Empezar</button>
+        </div>
+        <p id="number-best" class="text-sm font-medium text-violet-900">Aún no hay un tiempo guardado para este nivel.</p>
+        <div class="flex min-h-16 items-center justify-between gap-3 pb-2">
+          <p id="number-phase" role="status" class="font-semibold text-violet-900"></p>
+          <span id="number-countdown" aria-hidden="true" class="text-3xl font-bold tabular-nums text-violet-900"></span>
+        </div>
+
+        <div id="number-board" role="group" aria-label="Tablero de secuencia de números" class="mx-auto grid aspect-square w-full max-w-sm grid-cols-3 grid-rows-3 gap-3">
+          {Array.from({ length: 9 }, () => (
+            <div class="relative">
+              <button type="button" hidden class="absolute inset-0 w-full rounded-lg border border-violet-300 bg-white p-1.5 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 aria-disabled:border-violet-500 aria-disabled:bg-violet-100 sm:p-2">
+                <img alt="" class="h-full w-full object-contain" />
+                <span hidden aria-hidden="true" class="absolute right-1 top-1 rounded-md bg-violet-800 px-1.5 py-0.5 text-sm font-bold text-white"></span>
+              </button>
+            </div>
+          ))}
+        </div>
+
+        <div id="number-controls" hidden class="mt-4">
+          <div class="flex flex-wrap justify-between gap-x-4 gap-y-1 font-semibold text-slate-800">
+            <p id="number-progress" role="status">Selecciones: 0 de 5</p>
+            <p id="number-elapsed" class="tabular-nums">Tiempo: 0,00 s</p>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-3">
+            <button id="number-undo" type="button" disabled class:list={[control, 'border border-violet-500 text-violet-900 enabled:hover:bg-violet-100']}>Deshacer última selección</button>
+            <button id="number-check" type="button" disabled class:list={[control, primary]}>Comprobar</button>
+          </div>
+        </div>
+
+        <section id="number-result" hidden aria-labelledby="number-result-title" class="mt-6 border-t border-violet-300 pt-4">
+          <h2 id="number-result-title" tabindex="-1" class="text-lg font-bold text-violet-900"></h2>
+          <p id="number-final-time" class="mt-1 text-sm font-medium text-slate-700"></p>
+          <table class="mt-3 w-full table-fixed border-collapse text-center text-sm sm:text-base">
+            <thead class="text-slate-900">
+              <tr>
+                <th scope="col" class="p-1">Posición</th>
+                <th scope="col" class="p-1">Orden correcto</th>
+                <th scope="col" class="p-1">Tu respuesta</th>
+                <th scope="col" class="p-1">Resultado</th>
+              </tr>
+            </thead>
+            <tbody id="number-result-rows"></tbody>
+          </table>
+          <button id="number-replay" type="button" class:list={[control, primary, 'mt-4']}>Jugar otra ronda</button>
+        </section>
+      </div>
+    </div>
+  </main>
 </Layout>
+
+<script>
+  const digits = ['/cero.png', '/uno.png', '/dos.png', '/tres.png', '/cuatro.png', '/cinco.png', '/seis.png', '/siete.png', '/ocho.png', '/nueve.png']
+  const tileBack = '/pregunta.png'
+  const positions = ['primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta', 'séptima']
+
+  const tiles = [...document.querySelectorAll<HTMLButtonElement>('#number-board button')].map((button) => ({
+    button,
+    image: button.querySelector('img')!,
+    badge: button.querySelector('span')!,
+  }))
+  const phaseMessage = document.querySelector<HTMLParagraphElement>('#number-phase')!
+  const countdown = document.querySelector<HTMLSpanElement>('#number-countdown')!
+  const progress = document.querySelector<HTMLParagraphElement>('#number-progress')!
+  const controls = document.querySelector<HTMLDivElement>('#number-controls')!
+  const start = document.querySelector<HTMLButtonElement>('#number-start')!
+  const difficulty = document.querySelector<HTMLSelectElement>('#number-difficulty')!
+  const bestTime = document.querySelector<HTMLParagraphElement>('#number-best')!
+  const elapsed = document.querySelector<HTMLParagraphElement>('#number-elapsed')!
+  const undo = document.querySelector<HTMLButtonElement>('#number-undo')!
+  const check = document.querySelector<HTMLButtonElement>('#number-check')!
+  const result = document.querySelector<HTMLElement>('#number-result')!
+  const resultTitle = document.querySelector<HTMLHeadingElement>('#number-result-title')!
+  const finalTime = document.querySelector<HTMLParagraphElement>('#number-final-time')!
+  const resultRows = document.querySelector<HTMLTableSectionElement>('#number-result-rows')!
+  const replay = document.querySelector<HTMLButtonElement>('#number-replay')!
+
+  const imagesReady = Promise.all([...digits, tileBack].map((src) => {
+    const image = new Image()
+    image.src = src
+    return image.decode().catch(() => {})
+  }))
+
+  let phase: 'idle' | 'preparing' | 'memorizing' | 'selecting' | 'checked' = 'idle'
+  let timer: number | undefined
+  let startedAt = 0
+  let board = new Map<number, number>()
+  let selections: number[] = []
+  let roundSize = 5
+  const sessionBest = new Map<number, number>()
+  const secondsFormat = new Intl.NumberFormat('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+  const timeLabel = (ms: number) => `${secondsFormat.format(ms / 1000)} s`
+  const timeKey = (size: number) => `soyevolucion:secuencia-numeros:best-ms:${size}`
+
+  function readBestTime(size: number) {
+    const session = sessionBest.get(size)
+    try {
+      const value = window.localStorage.getItem(timeKey(size))
+      const stored = Number(value)
+      if (value !== null && Number.isSafeInteger(stored) && stored >= 0) {
+        return Math.min(session ?? stored, stored)
+      }
+    } catch {
+      return session
+    }
+    return session
+  }
+
+  function showBestTime() {
+    const best = readBestTime(Number(difficulty.value))
+    bestTime.textContent = best === undefined
+      ? 'Aún no hay un tiempo guardado para este nivel.'
+      : `Mejor tiempo de este nivel: ${timeLabel(best)}`
+  }
+
+  function saveBestTime(ms: number) {
+    const best = readBestTime(roundSize)
+    if (best !== undefined && ms >= best) return false
+    sessionBest.set(roundSize, ms)
+    try {
+      window.localStorage.setItem(timeKey(roundSize), String(ms))
+    } catch {
+      // El tiempo permanece disponible mientras la página siga abierta.
+    }
+    return best !== undefined
+  }
+
+  function stopTimer() {
+    window.clearTimeout(timer)
+    timer = undefined
+  }
+
+  function updateElapsed() {
+    elapsed.textContent = `Tiempo: ${timeLabel(performance.now() - startedAt)}`
+    timer = window.setTimeout(updateElapsed, 100)
+  }
+
+  function sample(size: number) {
+    const options = Array.from({ length: size }, (_, index) => index)
+    return Array.from({ length: roundSize }, () => {
+      const index = Math.floor(Math.random() * options.length)
+      return options.splice(index, 1)[0]
+    })
+  }
+
+  function renderBoard() {
+    const reveal = phase !== 'selecting'
+    tiles.forEach(({ button, image, badge }, cell) => {
+      const digit = board.get(cell)
+      button.hidden = digit === undefined
+      if (digit === undefined) return
+
+      const order = selections.indexOf(cell) + 1
+      const location = `Fila ${Math.floor(cell / 3) + 1}, columna ${cell % 3 + 1}`
+      const numberLabel = reveal ? `, número ${digit}` : ''
+      const orderLabel = order ? `, selección ${order}` : ''
+      const src = reveal ? digits[digit] : tileBack
+      if (image.getAttribute('src') !== src) image.src = src
+      button.setAttribute('aria-label', `${location}${numberLabel}${orderLabel}`)
+      button.disabled = phase === 'memorizing'
+      button.setAttribute('aria-disabled', String(phase === 'checked' || order > 0))
+      badge.textContent = order ? `${order}.ª` : ''
+      badge.hidden = !order
+    })
+    progress.textContent = `Selecciones: ${selections.length} de ${roundSize}`
+    undo.disabled = phase !== 'selecting' || selections.length === 0
+    check.disabled = phase !== 'selecting' || selections.length !== roundSize
+  }
+
+  async function startRound() {
+    if (phase !== 'idle' && phase !== 'checked') return
+    phase = 'preparing'
+    const selectedSize = Number(difficulty.value)
+    roundSize = selectedSize === 3 || selectedSize === 7 ? selectedSize : 5
+    difficulty.disabled = true
+    stopTimer()
+    selections = []
+    result.hidden = true
+    resultTitle.textContent = ''
+    finalTime.textContent = ''
+    resultRows.replaceChildren()
+    elapsed.textContent = `Tiempo: ${timeLabel(0)}`
+    start.hidden = true
+    controls.hidden = false
+    phaseMessage.textContent = 'Preparando la ronda…'
+    await imagesReady
+
+    const roundDigits = sample(digits.length)
+    board = new Map(sample(tiles.length).map((cell, index) => [cell, roundDigits[index]]))
+    phase = 'memorizing'
+    phaseMessage.textContent = 'Memoriza dónde está cada número'
+    renderBoard()
+
+    const deadline = performance.now() + 5000
+    function tick() {
+      const remaining = deadline - performance.now()
+      if (remaining <= 0) {
+        timer = undefined
+        phase = 'selecting'
+        countdown.textContent = ''
+        phaseMessage.textContent = 'Toca las fichas de menor a mayor'
+        renderBoard()
+        startedAt = performance.now()
+        updateElapsed()
+        if (document.activeElement === document.body) {
+          tiles.find(({ button }) => !button.hidden)?.button.focus({ preventScroll: true })
+        }
+        return
+      }
+      const seconds = Math.ceil(remaining / 1000)
+      countdown.textContent = String(seconds)
+      timer = window.setTimeout(tick, remaining - (seconds - 1) * 1000)
+    }
+
+    tick()
+  }
+
+  tiles.forEach(({ button }, cell) => {
+    button.addEventListener('click', () => {
+      if (phase !== 'selecting' || selections.length === roundSize || !board.has(cell) || selections.includes(cell)) return
+      selections.push(cell)
+      renderBoard()
+    })
+  })
+
+  undo.addEventListener('click', () => {
+    if (phase !== 'selecting' || selections.length === 0) return
+    selections.pop()
+    renderBoard()
+  })
+
+  check.addEventListener('click', () => {
+    if (phase !== 'selecting' || selections.length !== roundSize) return
+    const duration = Math.round(performance.now() - startedAt)
+    stopTimer()
+    elapsed.textContent = `Tiempo: ${timeLabel(duration)}`
+    phase = 'checked'
+    difficulty.disabled = false
+    const expected = [...board.values()].sort((a, b) => a - b)
+    const answer = selections.map((cell) => board.get(cell)!)
+    const firstError = answer.findIndex((digit, index) => digit !== expected[index])
+    const hits = answer.filter((digit, index) => digit === expected[index]).length
+    const correctSequence = firstError === -1
+    const newRecord = correctSequence && saveBestTime(duration)
+    if (correctSequence) {
+      showBestTime()
+    }
+    finalTime.textContent = `Tiempo de la ronda: ${timeLabel(duration)}`
+
+    resultTitle.textContent = correctSequence
+      ? (newRecord ? '¡Secuencia correcta! ¡Nuevo récord!' : '¡Secuencia correcta!')
+      : `Acertaste ${hits} de ${roundSize} posiciones. En la ${positions[firstError]} elegiste el ${answer[firstError]} y correspondía el ${expected[firstError]}.`
+
+    expected.forEach((digit, index) => {
+      const row = resultRows.insertRow()
+      row.className = 'border-t border-violet-200'
+      const correct = answer[index] === digit
+      for (const text of [`${index + 1}.ª`, digit, answer[index], correct ? 'Acierto' : 'Error']) {
+        const cell = row.insertCell()
+        cell.textContent = String(text)
+        cell.className = 'p-1.5'
+      }
+      row.cells[3].classList.add('font-semibold', correct ? 'text-emerald-800' : 'text-red-800')
+    })
+
+    phaseMessage.textContent = 'Ronda terminada'
+    renderBoard()
+    result.hidden = false
+    resultTitle.focus()
+  })
+
+  start.addEventListener('click', startRound)
+  replay.addEventListener('click', startRound)
+  difficulty.addEventListener('change', showBestTime)
+  elapsed.textContent = `Tiempo: ${timeLabel(0)}`
+  showBestTime()
+</script>

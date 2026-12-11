@@ -6,7 +6,7 @@ const blog =await getCollection("poemas");
 ---
 
 <Layout>
-    <div slot="article" class=" w-full flex justify-center  dark:bg-violet-200 dark: text-gray-700 mt-5 mb-5">
+    <div slot="article" class=" w-full flex justify-center  text-gray-700 mt-5 mb-5">
 		<div class=" md:max-w-5xl grid gap-4 grid-cols-2 justify-center">
 				{ blog.map((project)=>(
 				<Blog

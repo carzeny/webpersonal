@@ -1,21 +1,28 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import Proyecto from '../components/Proyecto.astro';
 import Layout from '../layouts/Layout.astro';
-const projectos =await getCollection("projects");
+const projects = await getCollection('projects');
+const projectsWithContent = await Promise.all(
+  projects.map(async (project) => ({
+    data: project.data,
+    Content: (await render(project)).Content,
+  })),
+);
 ---
 <Layout>
-    <div slot="article" class=" w-full flex justify-center dark:bg-violet-200 dark: text-gray-700 mt-5 mb-5">
+    <div slot="article" class=" w-full flex justify-center text-gray-700 mt-5 mb-5">
 		<div class=" w-full md:max-w-5xl flex-col">
-				{ projectos.map((project)=>(
+				{ projectsWithContent.map(({ data, Content }) => (
 				<Proyecto
-					title={project.data.title}
-					link={project.data.link}
-					description={project.data.description}
-					date={project.data.date}
-					images={project.data.images}
-					detail={project.body}
-					/>
+						title={data.title}
+					link={data.link}
+					description={data.description}
+					date={data.date}
+					images={data.images}
+					>
+						<Content />
+					</Proyecto>
 				))
 				}
 		</div>
